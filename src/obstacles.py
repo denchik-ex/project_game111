@@ -46,7 +46,7 @@ class Obstacle:
         return self.rect.right < 0
 
     def draw_spike(self, screen, x):
-        """Рисует один треугольный шип."""
+        # треугольный шип
         points = [
             (x, self.rect.bottom),
             (x + SPIKE_WIDTH // 2, self.rect.top),

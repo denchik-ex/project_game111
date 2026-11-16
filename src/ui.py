@@ -11,7 +11,7 @@ from src.settings import (
 
 
 class UI:
-    """Рисует меню и экран поражения."""
+    # экраны меню или поражения
 
     def __init__(self):
         # Шрифты создаём один раз, а не каждый кадр.
@@ -23,7 +23,7 @@ class UI:
         )
 
     def draw_centered_text(self, screen, text, font, y):
-        """Рисует строку по центру окна."""
+        # строка по центру экрана
         image = font.render(text, True, TEXT_COLOR)
         rect = image.get_rect(center=(WIDTH // 2, y))
         screen.blit(image, rect)

@@ -56,7 +56,7 @@ class Window:
                 )
 
     def draw_ground(self):
-        """Рисует землю с сеткой и ярким верхним краем."""
+        # рисует землю с сеткой и ярким верхним краем
         pygame.draw.rect(
             self.screen,
             GROUND_COLOR,

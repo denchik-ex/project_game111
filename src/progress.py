@@ -5,7 +5,7 @@ from src.settings import SAVE_FILENAME
 
 
 class Progress:
-    """Загружает и сохраняет лучший процент прохождения."""
+    # рекорд
 
     def __init__(self):
         self.path = (
@@ -14,7 +14,7 @@ class Progress:
         self.best = self.load()
 
     def load(self):
-        """Возвращает рекорд или 0, если сохранения ещё нет."""
+        # возвращает рекорд или 0, если сохранения ещё нет.
         try:
             with self.path.open("r", encoding="utf-8") as file:
                 data = json.load(file)
@@ -35,7 +35,7 @@ class Progress:
         return 0
 
     def save(self, result):
-        """Записывает только новый рекорд."""
+        # запись нового рекорда
         if result <= self.best:
             return
 

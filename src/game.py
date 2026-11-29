@@ -2,21 +2,14 @@ import pygame
 
 from src.audio import AudioManager
 from src.input_handler import InputHandler
-from src.level import LEVEL_OBSTACLES
-from src.obstacles import Obstacle
-from src.player import Player
 from src.progress import Progress
+from src.session import GameSession
 from src.settings import (
     FONT_SIZE,
     FPS,
-    HEIGHT,
     HUD_MARGIN,
-    LEVEL_LENGTH,
-    OBSTACLE_SPEED,
     TEXT_COLOR,
-    WIDTH,
 )
-from src.spawner import ObstacleSpawner
 from src.ui import UI
 from src.window import Window
 
@@ -35,13 +28,13 @@ class Game:
         self.audio = AudioManager()
         self.input_handler = InputHandler(self)
 
-        self.player = Player()
-        self.spawner = ObstacleSpawner()
-        self.obstacles = []
-        self.distance = 0
+        self.session = GameSession()
 
         self.state = "menu"
         self.running = True
+
+    def get_percent(self):
+        return self.session.get_percent()
 
     def quit_game(self):
         self.progress.save(self.get_percent())
@@ -55,28 +48,14 @@ class Game:
         self.state = "playing"
         self.audio.resume_music()
 
-    def get_percent(self):
-        return min(
-            100,
-            self.distance * 100 // LEVEL_LENGTH,
-        )
-
     def restart(self):
-        self.player = Player()
-
-        self.distance = 0
+        self.session = GameSession()
         self.state = "playing"
-
-        self.spawner.reset()
-        self.obstacles = []
-
         self.audio.start_music()
 
     def finish_attempt(self, state):
         self.progress.save(self.get_percent())
         self.state = state
-
-        self.obstacles = []
 
         self.audio.stop_music()
 
@@ -94,44 +73,18 @@ class Game:
         if self.state != "playing":
             return
 
-        self.player.update()
+        result = self.session.update()
 
-        self.distance = min(
-            self.distance + OBSTACLE_SPEED,
-            LEVEL_LENGTH,
-        )
-
-        self.obstacles = self.spawner.update(
-            self.distance
-        )
-
-        for obstacle in self.obstacles:
-            obstacle.update()
-
-            if self.player.rect.colliderect(
-                obstacle.rect
-            ):
-                self.finish_attempt("game_over")
-                return
-
-        if self.distance >= LEVEL_LENGTH:
-            self.finish_attempt("victory")
-
-    def draw_centered_text(self, text, font, y):
-        image = font.render(text, True, TEXT_COLOR)
-        rect = image.get_rect(
-            center=(WIDTH // 2, y)
-        )
-
-        self.window.screen.blit(image, rect)
+        if result != "playing":
+            self.finish_attempt(result)
 
     def draw_world(self):
         self.window.draw_ground()
 
-        for obstacle in self.obstacles:
+        for obstacle in self.session.obstacles:
             obstacle.draw(self.window.screen)
 
-        self.player.draw(self.window.screen)
+        self.session.player.draw(self.window.screen)
 
         current = self.get_percent()
         best = max(current, self.progress.best)
@@ -147,73 +100,28 @@ class Game:
             (HUD_MARGIN, HUD_MARGIN),
         )
 
-    def draw_pause_screen(self):
-        self.draw_centered_text(
-            "Пауза",
-            self.font,
-            HEIGHT // 2,
-        )
-
-        self.draw_centered_text(
-            "P — продолжить",
-            self.font,
-            HEIGHT // 2 + 40,
-        )
-
-        self.draw_centered_text(
-            "Esc — главное меню",
-            self.font,
-            HEIGHT // 2 + 80,
-        )
-
-    def draw_victory_screen(self):
-        self.draw_centered_text(
-            "Уровень пройден!",
-            self.font,
-            HEIGHT // 2 - 120,
-        )
-
-        self.draw_centered_text(
-            f"Пройдено: {self.get_percent()}%",
-            self.font,
-            HEIGHT // 2 - 60,
-        )
-
-        self.draw_centered_text(
-            f"Рекорд: {self.progress.best}%",
-            self.font,
-            HEIGHT // 2,
-        )
-
-        self.draw_centered_text(
-            "R — попробовать снова",
-            self.font,
-            HEIGHT // 2 + 60,
-        )
-
-        self.draw_centered_text(
-            "Esc — главное меню",
-            self.font,
-            HEIGHT // 2 + 120,
-        )
-
     def draw(self):
         self.window.clear()
+        screen = self.window.screen
 
         if self.state == "menu":
-            self.ui.draw_menu(self.window.screen)
+            self.ui.draw_menu(screen)
 
         elif self.state == "game_over":
-            self.ui.draw_game_over(self.window.screen)
+            self.ui.draw_game_over(screen)
 
         elif self.state == "victory":
-            self.draw_victory_screen()
+            self.ui.draw_victory(
+                screen,
+                self.get_percent(),
+                self.progress.best,
+            )
 
         else:
             self.draw_world()
 
             if self.state == "paused":
-                self.draw_pause_screen()
+                self.ui.draw_pause(screen)
 
         self.window.update()
 

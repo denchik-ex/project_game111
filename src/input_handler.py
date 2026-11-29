@@ -41,8 +41,10 @@ class InputHandler:
 
     def handle_playing(self, key):
         if key in (pygame.K_SPACE, pygame.K_UP):
-            if self.game.player.on_ground:
-                self.game.player.jump()
+            player = self.game.session.player
+
+            if player.on_ground:
+                player.jump()
                 self.game.audio.play("jump")
 
         elif key == pygame.K_p:

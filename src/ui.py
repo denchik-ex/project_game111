@@ -1,5 +1,6 @@
 import pygame
 
+
 from src.settings import (
     WIDTH,
     HEIGHT,
@@ -11,7 +12,7 @@ from src.settings import (
 
 
 class UI:
-    # экраны меню или поражения
+    # экраны меню, паузы, победы и поражения
 
     def __init__(self):
         # Шрифты создаём один раз, а не каждый кадр.
@@ -64,6 +65,56 @@ class UI:
             "Поражение!",
             self.title_font,
             center_y - MENU_LINE_GAP,
+        )
+        self.draw_centered_text(
+            screen,
+            "R — попробовать снова",
+            self.text_font,
+            center_y + MENU_LINE_GAP,
+        )
+        self.draw_centered_text(
+            screen,
+            "Esc — главное меню",
+            self.text_font,
+            center_y + MENU_LINE_GAP * 2,
+        )
+
+    def draw_pause(self, screen):
+        center_y = HEIGHT // 2
+
+        self.draw_centered_text(
+            screen,
+            "Пауза",
+            self.title_font,
+            center_y - MENU_LINE_GAP,
+        )
+        self.draw_centered_text(
+            screen,
+            "P — продолжить",
+            self.text_font,
+            center_y + MENU_LINE_GAP,
+        )
+        self.draw_centered_text(
+            screen,
+            "Esc — главное меню",
+            self.text_font,
+            center_y + MENU_LINE_GAP * 2,
+        )
+
+    def draw_victory(self, screen, percent, best):
+        center_y = HEIGHT // 2
+
+        self.draw_centered_text(
+            screen,
+            "Уровень пройден!",
+            self.title_font,
+            center_y - MENU_LINE_GAP * 2,
+        )
+        self.draw_centered_text(
+            screen,
+            f"Пройдено: {percent}%   Рекорд: {best}%",
+            self.text_font,
+            center_y - MENU_LINE_GAP // 2,
         )
         self.draw_centered_text(
             screen,
